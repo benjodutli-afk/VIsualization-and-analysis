@@ -225,13 +225,40 @@ class PlotCanvas(QWidget):
         self.figure = Figure(figsize=(7, 5))
         self.canvas = FigureCanvasQTAgg(self.figure)
         toolbar = NavigationToolbar2QT(self.canvas, self)
+        self.title_edit = QLineEdit()
+        self.title_edit.setPlaceholderText("Default plot title")
+        self.title_edit.setClearButtonEnabled(True)
+        self.title_edit.textChanged.connect(self._apply_title)
+        self._title_axes = None
+        self._default_title = ""
+        self._uses_suptitle = False
+        title_row = QHBoxLayout()
+        title_row.addWidget(QLabel("Plot title"))
+        title_row.addWidget(self.title_edit)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(toolbar)
+        layout.addLayout(title_row)
         layout.addWidget(self.canvas)
 
-    def redraw(self) -> None:
+    def _apply_title(self) -> None:
+        if self._title_axes is not None and self._title_axes in self.figure.axes:
+            title = self.title_edit.text().strip() or self._default_title
+            if self._uses_suptitle:
+                self.figure.suptitle(title)
+            else:
+                self._title_axes.set_title(title)
         self.canvas.draw_idle()
+
+    def redraw(self) -> None:
+        axes = self.figure.axes
+        if not axes:
+            self._title_axes = None
+        elif self._title_axes is not axes[0]:
+            self._title_axes = axes[0]
+            self._uses_suptitle = bool(self.figure.get_suptitle())
+            self._default_title = self.figure.get_suptitle() if self._uses_suptitle else axes[0].get_title()
+        self._apply_title()
 
 
 class LazyRefreshTab(QWidget):

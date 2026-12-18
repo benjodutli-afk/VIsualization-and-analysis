@@ -73,3 +73,6 @@ Replicate wells sharing the same condition/treatment name are combined
 offline data) by default; this can be toggled off to inspect individual
 wells. When more than one experiment is checked, legend entries are
 prefixed with the experiment name so overlaid data stays distinguishable.
+Use the **Plot title** field above any plot to set a custom title; clear it to
+restore the automatic title. Custom titles stay in place when the plot is
+refreshed and are included when saving the plot from its toolbar.
